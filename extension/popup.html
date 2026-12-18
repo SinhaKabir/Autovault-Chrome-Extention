@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AutoVault</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <div id="app" class="app-shell">
+      <!-- Loading View -->
+      <section id="view-loading" class="view-centered" aria-live="polite">
+        <div class="brand-mark-lg" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            <circle cx="12" cy="11" r="2" />
+            <path d="M12 13v3" />
+          </svg>
+        </div>
+        <p class="muted-text">Opening AutoVault...</p>
+      </section>
+
+      <!-- First-Launch Master Password Setup View -->
+      <section id="view-setup" class="view-auth hidden" aria-labelledby="setup-title">
+        <div class="auth-header">
+          <div class="brand-mark-lg" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              <circle cx="12" cy="11" r="2" />
+              <path d="M12 13v3" />
+            </svg>
+          </div>
+          <h1 id="setup-title" class="auth-title">Welcome to AutoVault</h1>
+          <p class="auth-subtitle">
+            Create a strong Master Password. Your vault is encrypted locally using AES-256-GCM and PBKDF2.
+          </p>
+        </div>
+
+        <form id="form-setup" class="auth-form" novalidate>
+          <div class="field-group">
+            <label for="setup-password" class="field-label">Master Password</label>
+            <div class="input-with-toggle">
+              <input
+                id="setup-password"
+                type="password"
+                class="text-input"
+                autocomplete="new-password"
+                placeholder="Create Master Password"
+                required
+              />
+              <button
+                type="button"
+                class="toggle-vis-btn"
+                data-target="setup-password"
+                aria-label="Show master password"
+              >
+                Show
+              </button>
+            </div>
+          </div>
+
+          <div class="strength-box" aria-live="polite">
+            <div class="strength-header">
+              <span class="strength-caption">Password strength</span>
+              <span id="strength-label" class="strength-value">Too weak</span>
+            </div>
+            <div class="strength-track" aria-hidden="true">
+              <div id="strength-bar" class="strength-bar"></div>
+            </div>
+            <p class="strength-hint">Use 8+ characters with uppercase, lowercase, numbers, or symbols.</p>
+          </div>
+
+          <div class="field-group">
+            <label for="setup-confirm" class="field-label">Confirm Master Password</label>
+            <div class="input-with-toggle">
+              <input
+                id="setup-confirm"
+                type="password"
+                class="text-input"
+                autocomplete="new-password"
+                placeholder="Re-enter Master Password"
+                required
+              />
+              <button
+                type="button"
+                class="toggle-vis-btn"
+                data-target="setup-confirm"
+                aria-label="Show confirm master password"
+              >
+                Show
+              </button>
+            </div>
+          </div>
+
+          <div id="setup-error" class="error-banner hidden" role="alert"></div>
+
+          <button id="btn-setup-submit" type="submit" class="btn btn-primary btn-full">
+            Create Vault & Unlock
+          </button>
+        </form>
+      </section>
+
+      <!-- Unlock View -->
+      <section id="view-unlock" class="view-auth hidden" aria-labelledby="unlock-title">
+        <div class="auth-header">
+          <div class="brand-mark-lg" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
+          </div>
+          <h1 id="unlock-title" class="auth-title">Vault Locked</h1>
+          <p class="auth-subtitle">
+            Enter your Master Password to decrypt your saved website credentials.
+          </p>
+        </div>
+
+        <form id="form-unlock" class="auth-form" novalidate>
+          <div class="field-group">
+            <label for="unlock-password" class="field-label">Master Password</label>
+            <div class="input-with-toggle">
+              <input
+                id="unlock-password"
+                type="password"
+                class="text-input"
+                autocomplete="current-password"
+                placeholder="Enter Master Password"
+                required
+              />
+              <button
+                type="button"
+                class="toggle-vis-btn"
+                data-target="unlock-password"
+                aria-label="Show master password"
+              >
+                Show
+              </button>
+            </div>
+          </div>
+
+          <div id="unlock-error" class="error-banner hidden" role="alert"></div>
+
+          <button id="btn-unlock-submit" type="submit" class="btn btn-primary btn-full">
+            Unlock Vault
+          </button>
+        </form>
+      </section>
+
+      <!-- Main Vault Dashboard -->
+      <section id="view-dashboard" class="view-dashboard hidden">
+        <header class="top-header">
+          <div class="brand-zone">
+            <div class="brand-icon-sm" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                <circle cx="12" cy="11" r="2" />
+              </svg>
+            </div>
+            <span class="brand-title">AutoVault</span>
+          </div>
+
+          <div class="header-actions">
+            <span id="vault-status-text" class="status-text">Unlocked</span>
+            <button id="btn-lock" type="button" class="icon-btn" title="Lock Vault" aria-label="Lock Vault">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+              </svg>
+            </button>
+            <button id="btn-settings" type="button" class="icon-btn" title="Settings" aria-label="Settings">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="3" />
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.42 1.1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <!-- Stats Strip -->
+        <div class="stats-strip" aria-label="Vault statistics">
+          <div class="stat-cell">
+            <span class="stat-label">Saved Accounts</span>
+            <span id="stat-accounts" class="stat-value">0</span>
+          </div>
+          <div class="stat-cell">
+            <span class="stat-label">Authorized Sites</span>
+            <span id="stat-websites" class="stat-value">0</span>
+          </div>
+          <div class="stat-cell">
+            <span class="stat-label">Updated (7d)</span>
+            <span id="stat-recent" class="stat-value">0</span>
+          </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <nav class="tab-bar" role="tablist" aria-label="Vault sections">
+          <button
+            id="tab-passwords"
+            type="button"
+            class="tab-btn active"
+            role="tab"
+            aria-selected="true"
+            aria-controls="panel-passwords"
+          >
+            Saved Passwords
+          </button>
+          <button
+            id="tab-websites"
+            type="button"
+            class="tab-btn"
+            role="tab"
+            aria-selected="false"
+            aria-controls="panel-websites"
+          >
+            Authorized Websites
+          </button>
+        </nav>
+
+        <!-- Toast / Notification Banner -->
+        <div id="dashboard-toast" class="toast-banner hidden" role="status" aria-live="polite"></div>
+
+        <!-- Passwords Panel -->
+        <div id="panel-passwords" class="panel-content" role="tabpanel" aria-labelledby="tab-passwords">
+          <div class="toolbar">
+            <div class="search-wrap">
+              <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              <input
+                id="search-input"
+                type="search"
+                class="search-input"
+                placeholder="Search website or username..."
+                aria-label="Search saved passwords"
+              />
+            </div>
+
+            <div class="filter-row">
+              <select id="filter-website" class="select-input" aria-label="Filter by website">
+                <option value="all">All websites</option>
+              </select>
+              <select id="sort-select" class="select-input" aria-label="Sort passwords">
+                <option value="updated">Recently updated</option>
+                <option value="alpha">Alphabetical (A-Z)</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="credentials-list" class="record-list"></div>
+        </div>
+
+        <!-- Authorized Websites Panel -->
+        <div id="panel-websites" class="panel-content hidden" role="tabpanel" aria-labelledby="tab-websites">
+          <p class="panel-hint">
+            Authorized websites save or update login credentials automatically. Revoking access stops future automatic saving without deleting existing credentials.
+          </p>
+          <div id="websites-list" class="record-list"></div>
+        </div>
+
+        <!-- Settings Panel -->
+        <div id="panel-settings" class="panel-content hidden" aria-label="Vault settings">
+          <div class="settings-header-row">
+            <h2 class="section-heading">Settings</h2>
+            <button id="btn-back-dashboard" type="button" class="btn btn-secondary btn-sm">Back</button>
+          </div>
+
+          <div class="settings-group">
+            <label for="setting-autolock" class="field-label">Auto-Lock Inactivity Timeout</label>
+            <select id="setting-autolock" class="select-input select-full">
+              <option value="5">5 minutes</option>
+              <option value="15">15 minutes</option>
+              <option value="30">30 minutes</option>
+              <option value="60">60 minutes</option>
+              <option value="0">Never (lock manually or on restart)</option>
+            </select>
+            <p class="muted-small">Encryption key stays in memory only and clears automatically when locked.</p>
+          </div>
+
+          <div class="settings-group">
+            <span class="field-label">Encryption Standard</span>
+            <p class="muted-small">AES-256-GCM · 12-byte random IV per record · PBKDF2-HMAC-SHA256 (310,000 iterations)</p>
+          </div>
+
+          <div class="settings-actions-col">
+            <button id="btn-open-options" type="button" class="btn btn-secondary btn-full">
+              Open Extension Options Page
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Edit Credential Dialog -->
+      <div id="modal-edit" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title">
+        <div class="modal-card">
+          <h2 id="edit-modal-title" class="modal-title">Edit Credential</h2>
+          <form id="form-edit" class="auth-form" novalidate>
+            <input id="edit-id" type="hidden" />
+            <div class="field-group">
+              <label for="edit-website" class="field-label">Website Origin</label>
+              <input id="edit-website" type="url" class="text-input" required />
+            </div>
+            <div class="field-group">
+              <label for="edit-username" class="field-label">Username / Email</label>
+              <input id="edit-username" type="text" class="text-input" required />
+            </div>
+            <div class="field-group">
+              <label for="edit-password" class="field-label">Password</label>
+              <div class="input-with-toggle">
+                <input id="edit-password" type="password" class="text-input" required />
+                <button type="button" class="toggle-vis-btn" data-target="edit-password" aria-label="Show password">
+                  Show
+                </button>
+              </div>
+            </div>
+            <div id="edit-error" class="error-banner hidden" role="alert"></div>
+            <div class="modal-actions">
+              <button id="btn-edit-cancel" type="button" class="btn btn-secondary">Cancel</button>
+              <button id="btn-edit-save" type="submit" class="btn btn-primary">Save Changes</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Delete / Revoke Confirmation Dialog -->
+      <div id="modal-confirm" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+        <div class="modal-card">
+          <h2 id="confirm-title" class="modal-title">Confirm Action</h2>
+          <p id="confirm-message" class="modal-body-text"></p>
+          <div class="modal-actions">
+            <button id="btn-confirm-cancel" type="button" class="btn btn-secondary">Cancel</button>
+            <button id="btn-confirm-proceed" type="button" class="btn btn-danger">Confirm</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

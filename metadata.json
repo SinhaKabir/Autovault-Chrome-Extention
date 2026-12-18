@@ -1,0 +1,6 @@
+{
+  "name": "AutoVault",
+  "description": "AutoVault Chrome Extension & Interactive Password Vault Studio with AES-256-GCM encryption and explicit website login authorization.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

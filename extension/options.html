@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AutoVault Options</title>
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <main class="options-container">
+      <header class="options-header">
+        <div class="brand-lockup">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              <circle cx="12" cy="11" r="2" />
+              <path d="M12 13v3" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="page-title">AutoVault Options</h1>
+            <p class="page-subtitle">Configure local vault lock behavior and security preferences</p>
+          </div>
+        </div>
+        <span id="options-vault-status" class="status-text">Checking status...</span>
+      </header>
+
+      <div id="options-alert" class="alert-banner hidden" role="status"></div>
+
+      <section class="panel">
+        <h2 class="panel-title">Auto-Lock Inactivity Timeout</h2>
+        <p class="panel-desc">
+          When the timer expires or the Chrome Service Worker suspends, the in-memory AES-256-GCM key is cleared and your Master Password is required again.
+        </p>
+        <div class="row-control">
+          <select id="opt-autolock" class="select-control" aria-label="Auto-lock timeout">
+            <option value="5">5 minutes</option>
+            <option value="15">15 minutes</option>
+            <option value="30">30 minutes</option>
+            <option value="60">60 minutes</option>
+            <option value="0">Never (manual lock or service worker suspension)</option>
+          </select>
+          <button id="btn-save-autolock" type="button" class="btn btn-primary">Save Timeout</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2 class="panel-title">Encryption Architecture</h2>
+        <dl class="spec-grid">
+          <div class="spec-item">
+            <dt>Symmetric Cipher</dt>
+            <dd>AES-GCM (256-bit key, unique 12-byte random IV per write)</dd>
+          </div>
+          <div class="spec-item">
+            <dt>Key Derivation</dt>
+            <dd>PBKDF2-HMAC-SHA256 (310,000 iterations, 16-byte random salt)</dd>
+          </div>
+          <div class="spec-item">
+            <dt>Storage Boundary</dt>
+            <dd>Encrypted payloads in chrome.storage.local · Key held in memory only</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="panel danger-panel">
+        <h2 class="panel-title">Reset Vault</h2>
+        <p class="panel-desc">
+          Permanently erase all encrypted credentials, authorized websites, and your Master Password configuration from this browser.
+        </p>
+        <div class="row-control">
+          <input
+            id="reset-confirm-input"
+            type="text"
+            class="text-control"
+            placeholder="Type RESET to confirm"
+            aria-label="Type RESET to confirm vault erasure"
+          />
+          <button id="btn-reset-vault" type="button" class="btn btn-danger">Erase All Data</button>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="options.js"></script>
+  </body>
+</html>
